@@ -1,5 +1,5 @@
 export default {
-  apiKey:"AlzaSyBVeOq056_ajZALU2FHdRY9qqnLJOMkf60",
+  apiKey:"AIzaSyBVeOq056_ajZALU2FHdRY9qqnLJOMkf60",
 authDomain:"botify-music-88a45.firebaseapp.com",
 projectId: "botify-music-88a45", 
 storageBucket:"botify-music-88a45.firebasestorage.app",
