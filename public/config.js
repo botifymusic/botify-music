@@ -1,8 +1,9 @@
+
 export default {
-  apiKey: "AIzaSyDOgAxllgTkeqDlae6GSj1kX2MFTyT94_Q",
-  authDomain: "botify-music-6f746.firebaseapp.com",
-  projectId: "botify-music-6f746",
-  storageBucket: "botify-music-6f746.firebasestorage.app",
-  messagingSenderId: "138245718358",
-  appId: "1:138245718358:web:86f2b7f87f6867968356f7"
+  apiKey: "YAHAN_FIREBASE_WALA_API_KEY",
+  authDomain: "botify-music-18477.firebaseapp.com",
+  projectId: "botify-music-18477",
+  storageBucket: "botify-music-18477.firebasestorage.app",
+  messagingSenderId: "1067763877204",
+  appId: "1:1067763877204:web:f069259a0f0aeb8596f4c1"
 };
