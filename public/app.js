@@ -164,16 +164,25 @@ document.addEventListener('submit', async e => {
     if (f.id === 'phone') { verifier ||= new A.RecaptchaVerifier(auth, 'recaptcha', { size: 'invisible' }); otp = await A.signInWithPhoneNumber(auth, v.phone.replace(/\s/g, ''), verifier); $('#code').hidden = false; toast('Code sent'); }
     if (f.id === 'code') await otp.confirm(v.code);
     if (f.id === 'newlist') { data.playlists.push({ id: 'p' + Date.now(), name: v.name, tracks: [] }); save(); render(); }
-    if (f.id === 'search') {
-      $('#results').textContent = 'Searching…';
-     const term = v.q.trim();
-const [songs, people, albums] = await Promise.all([
-  tracks({ search: term, limit: 20 }),
-  api('artists', { namesearch: term, limit: 20 }),
-  api('albums', { namesearch: term, limit: 20 })
-]);
-      $('#results').innerHTML = `<h2>Songs</h2>${rows(songs, 'No songs found.')}<h2>Artists</h2>${rail(people, 'artist')}<h2>Albums</h2>${rail(albums.map(a => ({ ...a, artist: a.artist_name })), 'album')}`;
-    }
+    const term = v.q.trim();
+$('#results').textContent = 'Searching YouTube…';
+
+const r = await fetch(`/api/youtube?q=${encodeURIComponent(term)}`);
+const result = await r.json();
+
+if (!r.ok) throw new Error(result.error || 'YouTube search failed');
+
+$('#results').innerHTML = result.items.map(item => `
+  <div class="track-row">
+    <img src="${item.thumbnail}" width="55">
+    <div>
+      <b>${item.title}</b>
+      <p>${item.channel}</p>
+      <a href="https://www.youtube.com/watch?v=${item.videoId}" target="_blank">Watch on YouTube</a>
+    </div>
+  </div>
+`).join('') || 'No videos found.';
+  }
   } catch (err) { fail(err); if ($('#results')) $('#results').textContent = ''; }
 });
 document.addEventListener('change', async e => {
