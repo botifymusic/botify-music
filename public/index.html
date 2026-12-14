@@ -5,4 +5,13 @@
 <body><main id="view"></main>
 <div id="mini" hidden></div><nav id="nav" hidden><a href="#home">⌂<small>Home</small></a><a href="#search">⌕<small>Search</small></a><a href="#library">≡<small>Library</small></a></nav>
 <div id="full" hidden></div><div id="sheet" hidden></div><div id="toast" role="status"></div><div id="recaptcha"></div>
-<script type="module" src="app.js"></script></body></html>
+<script type="module" src="app.js"></script></body><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .catch(error => console.error('SW error:', error));
+  });
+}
+</script>
+</body>
+</html>
