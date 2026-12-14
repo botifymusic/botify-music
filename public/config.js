@@ -1,6 +1,6 @@
 
 export default {
-  apiKey: "YAHAN_FIREBASE_WALA_API_KEY",
+  apiKey: "AIzaSyDQQSyv44gaSQSJdY-vgt3MN7OKAyzXCJQ",
   authDomain: "botify-music-18477.firebaseapp.com",
   projectId: "botify-music-18477",
   storageBucket: "botify-music-18477.firebasestorage.app",
