@@ -173,16 +173,29 @@ document.addEventListener('submit', async e => {
 
       if (!r.ok) throw new Error(result.error || 'YouTube search failed');
 
-      $('#results').innerHTML = (result.items || []).map(item => `
-        <div class="track-row">
-          <img src="${esc(item.thumbnail)}" width="55" alt="">
-          <div>
-            <b>${esc(item.title)}</b>
-            <p>${esc(item.channel)}</p>
-            <a href="https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}" target="_blank" rel="noopener">Watch on YouTube</a>
-          </div>
-        </div>
-      `).join('') || 'No videos found.';
+      $('#results').innerHTML = `
+  <iframe
+    id="yt-player"
+    width="100%"
+    height="220"
+    src=""
+    title="Botify Music Player"
+    allow="autoplay; encrypted-media; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+  ${(result.items || []).map(item => `
+    <div class="track-row">
+      <img src="${esc(item.thumbnail)}" width="55" alt="">
+      <div>
+        <b>${esc(item.title)}</b>
+        <p>${esc(item.channel)}</p>
+        <button type="button"
+          onclick="document.getElementById('yt-player').src='https://www.youtube.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1'">
+          Play
+        </button>
+      </div>
+    </div>
+  `).join('') || 'No videos found.'}`;  
         }
   } catch (err) { fail(err); if ($('#results')) $('#results').textContent = ''; }
 });
