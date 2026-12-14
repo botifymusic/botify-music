@@ -166,7 +166,12 @@ document.addEventListener('submit', async e => {
     if (f.id === 'newlist') { data.playlists.push({ id: 'p' + Date.now(), name: v.name, tracks: [] }); save(); render(); }
     if (f.id === 'search') {
       $('#results').textContent = 'Searching…';
-      const q = { namesearch: v.q }, [songs, people, albums] = await Promise.all([tracks(q), api('artists', q), api('albums', q)]);
+     const term = v.q.trim();
+const [songs, people, albums] = await Promise.all([
+  tracks({ search: term, limit: 20 }),
+  api('artists', { namesearch: term, limit: 20 }),
+  api('albums', { namesearch: term, limit: 20 })
+]);
       $('#results').innerHTML = `<h2>Songs</h2>${rows(songs, 'No songs found.')}<h2>Artists</h2>${rail(people, 'artist')}<h2>Albums</h2>${rail(albums.map(a => ({ ...a, artist: a.artist_name })), 'album')}`;
     }
   } catch (err) { fail(err); if ($('#results')) $('#results').textContent = ''; }
