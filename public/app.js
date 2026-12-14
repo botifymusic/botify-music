@@ -164,25 +164,26 @@ document.addEventListener('submit', async e => {
     if (f.id === 'phone') { verifier ||= new A.RecaptchaVerifier(auth, 'recaptcha', { size: 'invisible' }); otp = await A.signInWithPhoneNumber(auth, v.phone.replace(/\s/g, ''), verifier); $('#code').hidden = false; toast('Code sent'); }
     if (f.id === 'code') await otp.confirm(v.code);
     if (f.id === 'newlist') { data.playlists.push({ id: 'p' + Date.now(), name: v.name, tracks: [] }); save(); render(); }
-    const term = v.q.trim();
-$('#results').textContent = 'Searching YouTube…';
+        if (f.id === 'search') {
+      const term = v.q.trim();
+      $('#results').textContent = 'Searching YouTube…';
 
-const r = await fetch(`/api/youtube?q=${encodeURIComponent(term)}`);
-const result = await r.json();
+      const r = await fetch(`/api/youtube?q=${encodeURIComponent(term)}`);
+      const result = await r.json();
 
-if (!r.ok) throw new Error(result.error || 'YouTube search failed');
+      if (!r.ok) throw new Error(result.error || 'YouTube search failed');
 
-$('#results').innerHTML = result.items.map(item => `
-  <div class="track-row">
-    <img src="${item.thumbnail}" width="55">
-    <div>
-      <b>${item.title}</b>
-      <p>${item.channel}</p>
-      <a href="https://www.youtube.com/watch?v=${item.videoId}" target="_blank">Watch on YouTube</a>
-    </div>
-  </div>
-`).join('') || 'No videos found.';
-  }
+      $('#results').innerHTML = (result.items || []).map(item => `
+        <div class="track-row">
+          <img src="${esc(item.thumbnail)}" width="55" alt="">
+          <div>
+            <b>${esc(item.title)}</b>
+            <p>${esc(item.channel)}</p>
+            <a href="https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}" target="_blank" rel="noopener">Watch on YouTube</a>
+          </div>
+        </div>
+      `).join('') || 'No videos found.';
+        }
   } catch (err) { fail(err); if ($('#results')) $('#results').textContent = ''; }
 });
 document.addEventListener('change', async e => {
