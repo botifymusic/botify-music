@@ -164,38 +164,54 @@ document.addEventListener('submit', async e => {
     if (f.id === 'phone') { verifier ||= new A.RecaptchaVerifier(auth, 'recaptcha', { size: 'invisible' }); otp = await A.signInWithPhoneNumber(auth, v.phone.replace(/\s/g, ''), verifier); $('#code').hidden = false; toast('Code sent'); }
     if (f.id === 'code') await otp.confirm(v.code);
     if (f.id === 'newlist') { data.playlists.push({ id: 'p' + Date.now(), name: v.name, tracks: [] }); save(); render(); }
-        if (f.id === 'search') {
-      const term = v.q.trim();
-      $('#results').textContent = 'Searching YouTube…';
 
-      const r = await fetch(`/api/youtube?q=${encodeURIComponent(term)}`);
-      const result = await r.json();
+if (f.id === 'search') {
+  const term = v.q.trim();
+  const results = $('#results');
+  results.textContent = 'Searching music...';
 
-      if (!r.ok) throw new Error(result.error || 'YouTube search failed');
+  let jamendoHTML = '';
+  let youtubeHTML = '';
 
-      $('#results').innerHTML = `
-  <iframe
-    id="yt-player"
-    width="100%"
-    height="220"
-    src=""
-    title="Botify Music Player"
-    allow="autoplay; encrypted-media; picture-in-picture"
-    allowfullscreen>
-  </iframe>
-  ${(result.items || []).map(item => `
-    <div class="track-row">
-      <img src="${esc(item.thumbnail)}" width="55" alt="">
-      <div>
-        <b>${esc(item.title)}</b>
-        <p>${esc(item.channel)}</p>
-        <button type="button"
-          onclick="document.getElementById('yt-player').src='https://www.youtube.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1'">
-          Play
-        </button>
-      </div>
-    </div>
-  `).join('') || 'No videos found.'}`;  
+  try {
+    const songs = await tracks({ search: term });
+    jamendoHTML = `<h2>Background Music</h2>
+      ${rows(songs, 'No playable background songs found.')}`;
+  } catch (err) {
+    jamendoHTML = `<p>Music search: ${esc(err.message)}</p>`;
+  }
+
+  try {
+    const r = await fetch(
+      `/api/youtube?q=${encodeURIComponent(term)}`
+    );
+    const result = await r.json();
+
+    if (!r.ok) throw new Error(result.error || 'Search failed');
+
+    youtubeHTML = `<h2>YouTube Results</h2>
+      ${(result.items || []).map(item => `
+        <div class="track-row">
+          <img src="${esc(item.thumbnail)}" width="55" alt="">
+          <div>
+            <b>${esc(item.title)}</b>
+            <p>${esc(item.channel)}</p>
+            <button type="button"
+              onclick="document.getElementById('yt-player').src='https://www.youtube.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1'">
+              Play on YouTube
+            </button>
+          </div>
+        </div>
+      `).join('') || 'No videos found.'}`;
+  } catch (err) {
+    youtubeHTML = `<p>YouTube: ${esc(err.message)}</p>`;
+  }
+
+  results.innerHTML = jamendoHTML +
+    `<iframe id="yt-player" width="100%" height="220"
+      src="" title="YouTube Player"
+      allow="autoplay; encrypted-media; picture-in-picture"
+      allowfullscreen></iframe>` + youtubeHTML;
         }
   } catch (err) { fail(err); if ($('#results')) $('#results').textContent = ''; }
 });
