@@ -180,7 +180,7 @@ try {
   const words = term.toLowerCase().split(/\s+/);
 
   songs = songs.filter(t => {
-    const name = `${t.name || ''} ${t.artist_name || ''}`.toLowerCase();
+    const name = `${t.name || ''} ${t.artist || ''}`.toLowerCase();
     return words.some(word => name.includes(word));
   });
 
