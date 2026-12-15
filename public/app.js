@@ -172,14 +172,26 @@ if (f.id === 'search') {
 
   let jamendoHTML = '';
   let youtubeHTML = '';
+  let songs = [];
 
-  try {
-    const songs = await tracks({ search: term });
-    jamendoHTML = `<h2>Background Music</h2>
-      ${rows(songs, 'No playable background songs found.')}`;
-  } catch (err) {
-    jamendoHTML = `<p>Music search: ${esc(err.message)}</p>`;
-  }
+try {
+  songs = await tracks({ search: term, limit: 20 });
+
+  const words = term.toLowerCase().split(/\s+/);
+
+  songs = songs.filter(t => {
+    const name = `${t.name || ''} ${t.artist_name || ''}`.toLowerCase();
+    return words.some(word => name.includes(word));
+  });
+
+  jamendoHTML = `<h2>Background Music</h2>
+    ${rows(songs, 'No relevant songs found.')}`;
+
+} catch (err) {
+  jamendoHTML = `<p>Music search: ${esc(err.message)}</p>`;
+}
+
+  
 
   try {
     const r = await fetch(
@@ -212,7 +224,6 @@ if (f.id === 'search') {
       src="" title="YouTube Player"
       allow="autoplay; encrypted-media; picture-in-picture"
       allowfullscreen></iframe>` + youtubeHTML;
-        }
   } catch (err) { fail(err); if ($('#results')) $('#results').textContent = ''; }
 });
 document.addEventListener('change', async e => {
