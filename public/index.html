@@ -1,11 +1,38 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BOTIFY MUSIC</title><meta name="theme-color" content="#0f1011">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="styles.css"></head>
-<body><main id="view"></main>
-<div id="mini" hidden></div><nav id="nav" hidden><a href="#home">⌂<small>Home</small></a><a href="#search">⌕<small>Search</small></a><a href="#library">≡<small>Library</small></a></nav>
-<div id="full" hidden></div><div id="sheet" hidden></div><div id="toast" role="status"></div><div id="recaptcha"></div>
-<script type="module" src="app.js"></script></body><script>
+<title>BOTIFY MUSIC</title>
+<meta name="theme-color" content="#0f1011">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="view"></main>
+
+<div id="mini" hidden></div>
+
+<nav id="nav" hidden>
+<a href="#home">⌂<small>Home</small></a>
+<a href="#search">⌕<small>Search</small></a>
+<a href="#library">≡<small>Library</small></a>
+</nav>
+
+<div id="full" hidden></div>
+<div id="sheet" hidden></div>
+<div id="toast" role="status"></div>
+<div id="recaptcha"></div>
+
+<!-- Persistent YouTube player -->
+<div id="youtube-mini" hidden>
+<div id="youtube-player"></div>
+</div>
+
+<script type="module" src="app.js"></script>
+<script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
