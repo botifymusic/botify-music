@@ -239,7 +239,21 @@ document.addEventListener('change', async e => {
 document.addEventListener('input', e => { if (e.target.id === 'seek' && audio.duration) audio.currentTime = e.target.value / 100 * audio.duration; if (e.target.id === 'vol') audio.volume = e.target.value; });
 audio.ontimeupdate = tick; audio.onplay = audio.onpause = draw; audio.onended = () => step(1, true);
 audio.onerror = () => toast('This song could not be played');
-if ('mediaSession' in navigator) for (const [k, fn] of Object.entries({ play: () => audio.play(), pause: () => audio.pause(), nexttrack: () => step(1), previoustrack: () => step(-1), seekto: d => audio.currentTime = d.seekTime })) navigator.mediaSession.setActionHandler(k, fn);
+if ('mediaSession' in navigator) {
+  for (const [k, fn] of Object.entries({
+    play: () => audio.play(),
+    pause: () => audio.pause(),
+    nexttrack: () => step(1),
+    previoustrack: () => step(-1),
+    seekto: d => audio.currentTime = d.seekTime
+  })) {
+    try {
+      navigator.mediaSession.setActionHandler(k, fn);
+    } catch (e) {
+      console.warn('Media action unsupported:', k);
+    }
+  }
+}
 addEventListener('hashchange', () => { $('#full').hidden = $('#sheet').hidden = true; render(); });
 
 /* ---------- boot ---------- */
