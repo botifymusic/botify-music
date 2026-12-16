@@ -181,7 +181,7 @@ try {
 
   songs = songs.filter(t => {
     const name = `${t.name || ''} ${t.artist || ''}`.toLowerCase();
-    return words.some(word => name.includes(word));
+    return words.every(word => name.includes(word));
   });
 
   jamendoHTML = `<h2>Background Music</h2>
