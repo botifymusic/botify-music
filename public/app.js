@@ -157,6 +157,27 @@ const actions = {
   erase: async b => { const f = (await uploads())[b.dataset.i]; await store('delete', f.id, 'readwrite'); data.liked = data.liked.filter(t => t.id !== f.id); data.history = data.history.filter(t => t.id !== f.id); data.playlists.forEach(p => p.tracks = p.tracks.filter(t => t.id !== f.id)); save(); render(); }
 };
 document.addEventListener('click', async e => { const b = e.target.closest('[data-act]'); if (!b) return; try { await actions[b.dataset.act]?.(b); } catch (err) { fail(err); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-youtube-id]');
+  if (!b) return;
+
+  const id = b.dataset.youtubeId;
+  const wrap = $('#youtube-mini');
+  const player = $('#youtube-player');
+
+  if (!wrap || !player) {
+    toast('YouTube player not found. Check index.html.');
+    return;
+  }
+
+  player.innerHTML = `<iframe
+    src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1"
+    title="YouTube Player"
+    allow="autoplay; encrypted-media; picture-in-picture"
+    allowfullscreen></iframe>`;
+
+  wrap.hidden = false;
+});
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f));
   try {
@@ -192,8 +213,7 @@ try {
 }
 
   
-
-  try {
+   try {
     const r = await fetch(
       `/api/youtube?q=${encodeURIComponent(term)}`
     );
@@ -208,8 +228,8 @@ try {
           <div>
             <b>${esc(item.title)}</b>
             <p>${esc(item.channel)}</p>
-            <button type="button"
-              onclick="document.getElementById('yt-player').src='https://www.youtube.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1'">
+            <button type="button" class="yt-play"
+              data-youtube-id="${esc(item.videoId)}">
               Play on YouTube
             </button>
           </div>
@@ -217,13 +237,8 @@ try {
       `).join('') || 'No videos found.'}`;
   } catch (err) {
     youtubeHTML = `<p>YouTube: ${esc(err.message)}</p>`;
-  }
-
-results.innerHTML = jamendoHTML +
-    `<iframe id="yt-player" width="100%" height="220"
-      src="" title="YouTube Player"
-      allow="autoplay; encrypted-media; picture-in-picture"
-      allowfullscreen></iframe>` + youtubeHTML;
+    }
+results.innerHTML = jamendoHTML + youtubeHTML;
   }
   } catch (err) { fail(err); if ($('#results')) $('#results').textContent = ''; }
 });
