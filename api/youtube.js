@@ -1,17 +1,25 @@
 export default async function handler(req, res) {
   try {
-    const q = req.query.q;
-    if (!q) return res.status(400).json({ error: 'Search query missing' });
+    const q = String(req.query.q || '').trim();
+    if (!q) {
+      return res.status(400).json({ error: 'Search query missing' });
+    }
 
     const key = process.env.YOUTUBE_API_KEY;
-    if (!key) return res.status(500).json({ error: 'API key missing' });
+    if (!key) {
+      return res.status(500).json({ error: 'API key missing' });
+    }
+
+    const searchQuery = `${q} official song`;
 
     const url = new URL('https://www.googleapis.com/youtube/v3/search');
     url.search = new URLSearchParams({
       part: 'snippet',
       type: 'video',
+      videoCategoryId: '10',
       maxResults: '20',
-      q,
+      order: 'relevance',
+      q: searchQuery,
       key
     }).toString();
 
@@ -36,3 +44,4 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server error' });
   }
 }
+
