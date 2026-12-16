@@ -219,11 +219,12 @@ try {
     youtubeHTML = `<p>YouTube: ${esc(err.message)}</p>`;
   }
 
-  results.innerHTML = jamendoHTML +
+results.innerHTML = jamendoHTML +
     `<iframe id="yt-player" width="100%" height="220"
       src="" title="YouTube Player"
       allow="autoplay; encrypted-media; picture-in-picture"
       allowfullscreen></iframe>` + youtubeHTML;
+  }
   } catch (err) { fail(err); if ($('#results')) $('#results').textContent = ''; }
 });
 document.addEventListener('change', async e => {
