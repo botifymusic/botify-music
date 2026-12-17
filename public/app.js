@@ -1,5 +1,6 @@
 import config from './config.js';
 const F = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const NativeMediaSession = window.Capacitor?.Plugins?.MediaSession;
 const $ = s => document.querySelector(s), view = $('#view'), audio = new Audio();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const toast = m => { $('#toast').textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').textContent = '', 3500); };
@@ -256,19 +257,30 @@ document.addEventListener('input', e => { if (e.target.id === 'seek' && audio.du
 audio.ontimeupdate = tick; audio.onplay = audio.onpause = draw; audio.onended = () => step(1, true);
 audio.onerror = () => toast('This song could not be played');
 if ('mediaSession' in navigator) {
-  for (const [k, fn] of Object.entries({
+  const handlers = {
     play: () => audio.play(),
     pause: () => audio.pause(),
     nexttrack: () => step(1),
     previoustrack: () => step(-1),
-    seekto: d => audio.currentTime = d.seekTime
-  })) {
+    seekto: d => {
+      if (d.seekTime != null) audio.currentTime = d.seekTime;
+    }
+  };
+
+  for (const [k, fn] of Object.entries(handlers)) {
     try {
       navigator.mediaSession.setActionHandler(k, fn);
     } catch (e) {
       console.warn('Media action unsupported:', k);
     }
   }
+}
+
+if (NativeMediaSession) {
+  NativeMediaSession.setActionHandler({ action: 'play' }, () => audio.play());
+  NativeMediaSession.setActionHandler({ action: 'pause' }, () => audio.pause());
+  NativeMediaSession.setActionHandler({ action: 'nexttrack' }, () => step(1));
+  NativeMediaSession.setActionHandler({ action: 'previoustrack' }, () => step(-1));
 }
 addEventListener('hashchange', () => { $('#full').hidden = $('#sheet').hidden = true; render(); });
 
